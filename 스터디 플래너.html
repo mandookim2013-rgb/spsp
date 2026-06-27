@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Study Planner</title>
+    <!-- 세련된 폰트 Pretendard 적용 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+    <style>
+        :root {
+            --math: #F9DFDF;
+            --english: #B6AE9F;
+            --word: #A2AF9B;
+            --science: #BBDCE5;
+            --society: #E5D9F2;
+            --bg-color: #F4F5F7;
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --text-sub: #888888;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Pretendard', sans-serif;
+            margin: 0;
+            padding: 0;
+            letter-spacing: -0.3px;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 30px;
+            color: var(--text-main);
+        }
+
+        /* 상단 헤더 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+        
+        .header-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .header-label {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .header input {
+            border: none;
+            background: transparent;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+        }
+        
+        .header input::placeholder {
+            color: #ccc;
+            font-weight: 400;
+        }
+
+        /* 메인 콘텐츠 */
+        .main-content {
+            display: flex;
+            height: calc(100% - 130px);
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(149, 157, 165, 0.1);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .left-panel {
+            flex: 1;
+            gap: 20px;
+        }
+
+        .right-panel {
+            flex: 1.2;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 툴바 */
+        .toolbar {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 12px 25px;
+            border-radius: 100px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            background: #F0F1F4;
+            color: #555;
+            padding: 6px 12px;
+        }
+
+        button:hover {
+            background: #E4E6EA;
+            transform: translateY(-1px);
+        }
+
+        .color-btn {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            padding: 0;
+            border: 2px solid transparent;
+        }
+        .color-btn:hover { border-color: #333; }
+
+        select {
+            border: none;
+            background: #F0F1F4;
+            padding: 6px 10px;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        /* 체크리스트 */
+        .todo-list {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 0;
+        }
+
+        .check-btn {
+            background: transparent;
+            font-size: 1.2rem;
+            padding: 0;
+            width: 24px;
+            color: #ddd;
+        }
+        .check-btn:hover { background: transparent; transform: scale(1.1); }
+
+        /* 체크리스트 영역 형광펜 지원을 위해 구조 변경 (div로) */
+        .todo-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+            border-bottom: 1px solid transparent;
+            transition: 0.3s;
+            padding: 2px 0;
+            min-height: 24px;
+            white-space: nowrap;
+        }
+        
+        .todo-input:focus {
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* placeholder 효과를 CSS로 구현 */
+        .todo-input:empty:before {
+            content: attr(data-placeholder);
+            color: #ccc;
+            pointer-events: none;
+            display: block;
+        }
+
+        /* 메모장 */
+        .memo-area {
+            flex: 0.8;
+            outline: none;
+            line-height: 1.8;
+            background: #FAFAFA;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 0.95rem;
+            overflow-y: auto;
+        }
+
+        /* 타임테이블 */
+        .subject-palette {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .subject-btn {
+            background: #fff;
+            border: 1px solid #EEE;
+            padding: 6px 14px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #555;
+        }
+        .subject-btn.active {
+            border-color: #333;
+            color: #111;
+        }
+
+        .timetable-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 40px repeat(6, 1fr);
+            grid-auto-rows: 1fr;
+            gap: 1px;
+            background: #EAECEF;
+            border: 1px solid #EAECEF;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .time-cell {
+            background: #FFFFFF;
+            cursor: crosshair;
+        }
+        .time-cell:hover { opacity: 0.8; }
+
+        .time-label {
+            background: #F8F9FA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 헤더 -->
+    <div class="header">
+        <div class="header-item" style="width: 150px;">
+            <span class="header-label">Date</span>
+            <input type="date" id="date">
+        </div>
+        <div class="header-item" style="width: 100px;">
+            <span class="header-label">D-Day</span>
+            <input type="text" placeholder="D-100">
+        </div>
+        <div class="header-item" style="width: 300px;">
+            <span class="header-label">Today's Music</span>
+            <input type="text" placeholder="어떤 노래를 들을까요?">
+        </div>
+        <div class="header-item" style="width: 100px;">
+            <span class="header-label">Total Time</span>
+            <input type="text" placeholder="00:00">
+        </div>
+    </div>
+
+    <!-- 툴바 -->
+    <div class="toolbar">
+        <span style="color:#888; font-size:0.8rem;">HIGHLIGHTER</span>
+        <button class="color-btn" style="background-color: #FFB399;" onclick="setHighlighterColor('#FFB399')"></button>
+        <button class="color-btn" style="background-color: #C0C9EE;" onclick="setHighlighterColor('#C0C9EE')"></button>
+        <button class="color-btn" style="background-color: #B4B4B8;" onclick="setHighlighterColor('#B4B4B8')"></button>
+        
+        <div style="display: flex; align-items: center; gap: 5px; margin-left:10px;">
+            <input type="color" id="custom-color" style="border:none; width:26px; height:26px; padding:0; cursor:pointer; border-radius:50%; background:transparent;">
+            <button onclick="saveCustomColor()">색상픽</button>
+        </div>
+
+        <select id="hl-thickness">
+            <option value="thick">두껍게</option>
+            <option value="medium">밑줄(절반)</option>
+            <option value="thin">얇게</option>
+        </select>
+        
+        <button onclick="applyHighlight()" style="background: #2C2C2C; color: white;">칠하기</button>
+        
+        <div style="flex:1;"></div>
+        <button onclick="savePlanner()" style="background: #333; color: #fff;">저장</button>
+        <button onclick="loadPlanner()">불러오기</button>
+    </div>
+
+    <!-- 메인 패널 -->
+    <div class="main-content" id="planner-board">
+        <!-- 왼쪽 패널 -->
+        <div class="panel left-panel">
+            <div class="todo-list">
+                <div class="section-title">
+                    Checklist
+                    <select id="check-shape">
+                        <option value="🤍">🤍 하트</option>
+                        <option value="⭐">⭐ 별</option>
+                        <option value="✔️">✔️ 체크</option>
+                        <option value="🌸">🌸 꽃</option>
+                    </select>
+                </div>
+                <!-- 체크리스트 컨테이너 -->
+                <div id="todo-container"></div>
+            </div>
+
+            <div class="section-title" style="margin-bottom: 5px; margin-top: 10px;">Memo</div>
+            <div class="memo-area" contenteditable="true" id="memo" data-placeholder="여기에 메모를 입력하세요...">
+                여기에 텍스트를 적고 드래그하여 형광펜을 칠해보세요.
+            </div>
+        </div>
+
+        <!-- 오른쪽 패널 -->
+        <div class="panel right-panel">
+            <div class="section-title">Time Table (10min)</div>
+            <div class="subject-palette" id="subject-palette">
+                <!-- 자바스크립트에서 렌더링 -->
+            </div>
+            
+            <div class="timetable-container" id="timetable">
+                <!-- 자바스크립트에서 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === 1. 형광펜 기능 ===
+        let currentHighlightColor = '#FFB399';
+
+        function setHighlighterColor(color) {
+            currentHighlightColor = color;
+        }
+
+        function saveCustomColor() {
+            const customColor = document.getElementById('custom-color').value;
+            currentHighlightColor = customColor;
+        }
+
+        function applyHighlight() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.isCollapsed) return;
+
+            const thickness = document.getElementById('hl-thickness').value;
+            const span = document.createElement('span');
+            
+            if(thickness === 'medium') {
+                span.style.background = `linear-gradient(transparent 50%, ${currentHighlightColor} 50%)`;
+            } else if (thickness === 'thin') {
+                span.style.background = `linear-gradient(transparent 75%, ${currentHighlightColor} 25%)`;
+            } else {
+                span.style.background = currentHighlightColor;
+                span.style.borderRadius = "3px";
+            }
+            
+            const range = selection.getRangeAt(0);
+            range.surroundContents(span);
+            selection.removeAllRanges();
+        }
+
+        // === 2. 체크리스트 세팅 ===
+        const todoContainer = document.getElementById('todo-container');
+        for(let i=0; i<12; i++) {
+            const div = document.createElement('div');
+            div.className = 'todo-item';
+            // input 대신 contenteditable div를 사용하여 형광펜이 칠해지도록 수정
+            div.innerHTML = `
+                <button class="check-btn" onclick="toggleCheck(this)">○</button>
+                <div class="todo-input" contenteditable="true" data-placeholder="과목 및 할 일"></div>
+            `;
+            todoContainer.appendChild(div);
+        }
+
+        function toggleCheck(btn) {
+            const shape = document.getElementById('check-shape').value;
+            if(btn.innerText === '○') {
+                btn.innerText = shape;
+                btn.nextElementSibling.style.color = '#ccc';
+                btn.nextElementSibling.style.textDecoration = 'line-through';
+            } else {
+                btn.innerText = '○';
+                btn.nextElementSibling.style.color = 'var(--text-main)';
+                btn.nextElementSibling.style.textDecoration = 'none';
+            }
+        }
+
+        // === 3. 타임테이블 세팅 ===
+        const subjects = [
+            { name: '수학', color: '#F9DFDF' },
+            { name: '영어', color: '#B6AE9F' },
+            { name: '단어', color: '#A2AF9B' },
+            { name: '과학', color: '#BBDCE5' },
+            { name: '사회', color: '#E5D9F2' },
+            { name: '지우개', color: '#FFFFFF' }
+        ];
+
+        const paletteContainer = document.getElementById('subject-palette');
+        let currentSubjectColor = '#F9DFDF';
+        let isDragging = false;
+
+        subjects.forEach((sub, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'subject-btn' + (index === 0 ? ' active' : '');
+            btn.innerHTML = `<span style="display:inline-block; width:12px; height:12px; background:${sub.color}; border-radius:50%; ${sub.name==='지우개'?'border:1px solid #ddd;':''}"></span> ${sub.name}`;
+            
+            btn.onclick = () => {
+                currentSubjectColor = sub.color;
+                document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            };
+            paletteContainer.appendChild(btn);
+        });
+
+        const timetable = document.getElementById('timetable');
+        timetable.addEventListener('mousedown', () => isDragging = true);
+        timetable.addEventListener('mouseup', () => isDragging = false);
+        timetable.addEventListener('mouseleave', () => isDragging = false);
+
+        for(let hour=6; hour<=23; hour++) {
+            const label = document.createElement('div');
+            label.className = 'time-label';
+            label.innerText = hour;
+            timetable.appendChild(label);
+
+            for(let min=0; min<6; min++) {
+                const cell = document.createElement('div');
+                cell.className = 'time-cell';
+                
+                cell.addEventListener('mousedown', (e) => e.target.style.background = currentSubjectColor);
+                cell.addEventListener('mouseenter', (e) => {
+                    if(isDragging) e.target.style.background = currentSubjectColor;
+                });
+                timetable.appendChild(cell);
+            }
+        }
+
+        document.getElementById('date').valueAsDate = new Date();
+
+        // === 4. 저장/불러오기 ===
+        function savePlanner() {
+            // 헤더의 input 값들만 속성으로 고정 (체크리스트는 div라서 자동으로 저장됨)
+            document.querySelectorAll('.header input').forEach(input => {
+                input.setAttribute('value', input.value);
+            });
+            
+            const board = document.getElementById('planner-board').innerHTML;
+            const header = document.querySelector('.header').innerHTML;
+            localStorage.setItem('aestheticPlannerMain', board);
+            localStorage.setItem('aestheticPlannerHeader', header);
+            alert('감성 플래너가 저장되었습니다! 🌙');
+        }
+
+        function loadPlanner() {
+            const savedMain = localStorage.getItem('aestheticPlannerMain');
+            const savedHeader = localStorage.getItem('aestheticPlannerHeader');
+            
+            if(savedMain && savedHeader) {
+                document.getElementById('planner-board').innerHTML = savedMain;
+                document.querySelector('.header').innerHTML = savedHeader;
+                alert('저장된 플래너를 불러왔습니다! ✨');
+                
+                reattachEvents();
+            } else {
+                alert('저장된 데이터가 없습니다.');
+            }
+        }
+
+        function reattachEvents() {
+            const tt = document.getElementById('timetable');
+            isDragging = false;
+            tt.addEventListener('mousedown', () => isDragging = true);
+            tt.addEventListener('mouseup', () => isDragging = false);
+            tt.addEventListener('mouseleave', () => isDragging = false);
+
+            tt.querySelectorAll('.time-cell').forEach(cell => {
+                cell.addEventListener('mousedown', (e) => e.target.style.background = currentSubjectColor);
+                cell.addEventListener('mouseenter', (e) => {
+                    if(isDragging) e.target.style.background = currentSubjectColor;
+                });
+            });
+
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    const colorSpan = e.currentTarget.querySelector('span');
+                    currentSubjectColor = colorSpan.style.backgroundColor;
+                    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                };
+            });
+        }
+    </script>
+</body>
+</html>
